@@ -74,6 +74,7 @@ const LetterLauncherMechanicsContent = ({
   applyStep,
   failRedirect,
   passRedirect,
+  onAllLevelsPassed,
   isF3FlowActive,
   f3FlowStep,
   contentType = "letter", // "letter" or "syllable"
@@ -1463,6 +1464,15 @@ const LetterLauncherMechanicsContent = ({
       } catch (error) {
         console.error("Error creating assessment tracking:", error);
       }
+    }
+
+    if (
+      effectiveIsShowCase &&
+      endLevel &&
+      currentGameLevel >= endLevel &&
+      onAllLevelsPassed
+    ) {
+      await onAllLevelsPassed();
     }
 
     // Show success screen - don't advance level yet

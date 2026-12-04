@@ -718,6 +718,7 @@ export const levelGetContent = {
         memoryChallengeLevel: 19,
         memoryChallengeEndLevel: 21,
         memoryChallengeContentCount: 5, // 5 sequences per level
+        memoryChallengeAdvanceOnFail: true,
       },
       // Practice 6 - Syllable Speed (Letter Launcher) - Syllable sets
       {
@@ -805,6 +806,7 @@ export const levelGetContent = {
         memoryChallengeLevel: 22,
         memoryChallengeEndLevel: 24,
         memoryChallengeContentCount: 5, // 5 sequences per level
+        memoryChallengeAdvanceOnFail: true,
         // After Memory Challenge completes, show Read Aloud
         readAloudContentCount: 10, // 10 simple root words
       },
@@ -2855,6 +2857,7 @@ export const levelGetContent = {
         memoryChallengeLevel: 19,
         memoryChallengeEndLevel: 21,
         memoryChallengeContentCount: 5, // 5 sequences per level
+        memoryChallengeAdvanceOnFail: true,
       },
       // Practice 6 - Syllable Speed (Letter Launcher) - Syllable sets
       {
@@ -2942,6 +2945,7 @@ export const levelGetContent = {
         memoryChallengeLevel: 22,
         memoryChallengeEndLevel: 24,
         memoryChallengeContentCount: 5, // 5 sequences per level
+        memoryChallengeAdvanceOnFail: true,
         // After Memory Challenge completes, show Read Aloud
         readAloudContentCount: 10, // 10 simple root words
       },
@@ -4395,6 +4399,7 @@ export const levelGetContent = {
         memoryChallengeLevel: 19,
         memoryChallengeEndLevel: 21,
         memoryChallengeContentCount: 5, // 5 sequences per level
+        memoryChallengeAdvanceOnFail: true,
       },
       // Practice 6 - Syllable Speed (Letter Launcher) - Syllable sets
       {
@@ -4482,6 +4487,7 @@ export const levelGetContent = {
         memoryChallengeLevel: 22,
         memoryChallengeEndLevel: 24,
         memoryChallengeContentCount: 5, // 5 sequences per level
+        memoryChallengeAdvanceOnFail: true,
         // After Memory Challenge completes, show Read Aloud
         readAloudContentCount: 10, // 10 simple root words
       },
@@ -5935,6 +5941,7 @@ export const levelGetContent = {
         memoryChallengeLevel: 19,
         memoryChallengeEndLevel: 21,
         memoryChallengeContentCount: 5, // 5 sequences per level
+        memoryChallengeAdvanceOnFail: true,
       },
       // Practice 6 - Syllable Speed (Letter Launcher) - Syllable sets
       {
@@ -6022,6 +6029,7 @@ export const levelGetContent = {
         memoryChallengeLevel: 22,
         memoryChallengeEndLevel: 24,
         memoryChallengeContentCount: 5, // 5 sequences per level
+        memoryChallengeAdvanceOnFail: true,
         // After Memory Challenge completes, show Read Aloud
         readAloudContentCount: 10, // 10 simple root words
       },
@@ -7374,6 +7382,7 @@ export const levelGetContent = {
         memoryChallengeLevel: 19,
         memoryChallengeEndLevel: 21,
         memoryChallengeContentCount: 5, // 5 sequences per level
+        memoryChallengeAdvanceOnFail: true,
       },
       // Practice 6 - Syllable Speed (Letter Launcher) - Syllable sets
       {
@@ -7461,6 +7470,7 @@ export const levelGetContent = {
         memoryChallengeLevel: 22,
         memoryChallengeEndLevel: 24,
         memoryChallengeContentCount: 5, // 5 sequences per level
+        memoryChallengeAdvanceOnFail: true,
         // After Memory Challenge completes, show Read Aloud
         readAloudContentCount: 10, // 10 simple root words
       },
