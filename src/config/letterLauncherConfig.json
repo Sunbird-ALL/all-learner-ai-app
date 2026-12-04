@@ -1,0 +1,7 @@
+{
+  "applyLevelTimerSeconds": 120,
+  "fuelThresholdsMs": {
+    "fast": 1800,
+    "medium": 3600
+  }
+}
