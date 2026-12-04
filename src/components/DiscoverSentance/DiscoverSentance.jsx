@@ -247,15 +247,20 @@ const SpeakSentenceComponent = () => {
     );
   }
 
-  async function initDiscoveryFromSet4(resAssessment) {
+  async function initDiscoveryFromSet4(
+    resAssessment,
+    isCancelled = () => false
+  ) {
     setAssessmentResponse(resAssessment);
     const initialTag = getInitialSetTag();
     const col = collectionForSet(resAssessment, initialTag);
     if (!col?.collectionId) {
       console.error("No collection ID found for discovery set4.");
-      return;
+      return false;
     }
     const resPagination = await fetchPaginatedContent(col.collectionId, 5);
+    // a cancelled (stale) run must not overwrite the state of a newer run
+    if (isCancelled()) return false;
     setCurrentContentType(categoryToContentType(col.category));
     setTotalSyllableCount(resPagination?.totalSyllableCount);
     setCurrentCollectionId(col.collectionId);
@@ -268,6 +273,7 @@ const SpeakSentenceComponent = () => {
       DISCOVERY_SET_FLOW_STORAGE.STATE,
       JSON.stringify({ history: [], pendingCharSetTag: null })
     );
+    return true;
   }
 
   const handleInteractionComplete = (interactionData) => {
@@ -439,7 +445,14 @@ const SpeakSentenceComponent = () => {
   useEffect(() => {
     if (questionsReady) return;
     let cancelled = false;
-    (async () => {
+    // set4 loaded -> show questions; nothing loaded -> error screen (with retry)
+    const markSet4Ready = (loaded) => {
+      if (cancelled) return;
+      if (loaded) setQuestionsReady(true);
+      else setFetchError(true);
+    };
+    // errors are handled inside (try/catch), so the returned promise is intentionally not awaited
+    void (async () => {
       try {
         const lang = getLocalData("lang");
 
@@ -454,15 +467,18 @@ const SpeakSentenceComponent = () => {
             sessionStorage.removeItem(DISCOVERY_SET_FLOW_STORAGE.CHAR_RESULT);
             const resAssessment = await fetchAssessmentData(lang);
             if (cancelled) return;
-            await initDiscoveryFromSet4(resAssessment);
+            markSet4Ready(
+              await initDiscoveryFromSet4(resAssessment, () => cancelled)
+            );
             return;
           }
 
           let mergedHistory;
           try {
-            sessionStorage.removeItem(DISCOVERY_SET_FLOW_STORAGE.CHAR_RESULT);
             const resAssessment = await fetchAssessmentData(lang);
             if (cancelled) return;
+            // clear only in the run that resumes (dev StrictMode runs this effect twice)
+            sessionStorage.removeItem(DISCOVERY_SET_FLOW_STORAGE.CHAR_RESULT);
             const stateRaw = sessionStorage.getItem(
               DISCOVERY_SET_FLOW_STORAGE.STATE
             );
@@ -483,7 +499,9 @@ const SpeakSentenceComponent = () => {
               }
             }
             if (!mergedHistory) {
-              await initDiscoveryFromSet4(resAssessment);
+              markSet4Ready(
+                await initDiscoveryFromSet4(resAssessment, () => cancelled)
+              );
               return;
             }
             if (cancelled) return;
@@ -501,15 +519,22 @@ const SpeakSentenceComponent = () => {
           } catch (e) {
             console.error("Discovery char resume error:", e);
             const resAssessment = await fetchAssessmentData(lang);
-            if (!cancelled) await initDiscoveryFromSet4(resAssessment);
+            if (!cancelled) {
+              // restarting from set4, so drop the char result too (reload then takes the normal path)
+              sessionStorage.removeItem(DISCOVERY_SET_FLOW_STORAGE.CHAR_RESULT);
+              markSet4Ready(
+                await initDiscoveryFromSet4(resAssessment, () => cancelled)
+              );
+            }
           }
           return;
         }
 
         const resAssessment = await fetchAssessmentData(lang);
         if (cancelled) return;
-        await initDiscoveryFromSet4(resAssessment);
-        if (!cancelled) setQuestionsReady(true);
+        markSet4Ready(
+          await initDiscoveryFromSet4(resAssessment, () => cancelled)
+        );
       } catch (error) {
         console.error("Error fetching data:", error);
         if (!cancelled) setFetchError(true);

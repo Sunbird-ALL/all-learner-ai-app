@@ -81,7 +81,7 @@ function terminalFromFullHistory(history) {
   if (ok(a, "set4", F) && ok(b, "set2", P) && ok(c, "set3", F))
     return { type: "terminal", landing: "M1", towre: false };
   if (ok(a, "set4", F) && ok(b, "set2", F) && ok(c, "set1", P))
-    return { type: "terminal", landing: "M1", towre: false };
+    return { type: "terminal", landing: "F2", towre: false };
   if (ok(a, "set4", F) && ok(b, "set2", F) && ok(c, "set1", F))
     return { type: "terminal", landing: "F1", towre: false };
   return { type: "terminal", landing: "M1", towre: false };
