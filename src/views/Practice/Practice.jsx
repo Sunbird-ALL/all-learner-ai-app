@@ -1531,6 +1531,9 @@ const Practice = () => {
             console.log(
               `F3 flow redirect requested: ${f3FlowRedirect} -> index ${targetIndex}`
             );
+            // A forward redirect is the pass after Memory Challenge; its row was saved when Letter Launcher was passed
+            const progressAlreadySaved =
+              targetIndex > Number(getLocalData("f3FlowIndex"));
             // Set F3 flow index to target
             setLocalData("f3FlowIndex", targetIndex);
             setF3FlowIndexState(targetIndex);
@@ -1548,21 +1551,23 @@ const Practice = () => {
             );
 
             try {
-              await addLesson({
-                sessionId: sessionId,
-                milestone: "practice",
-                lesson: (targetIndex + 1).toString(), // Convert to 1-indexed for backend (matches F1/F2/F3 pattern)
-                progress: currentPracticeProgress,
-                language: lang,
-                milestoneLevel: "B",
-                subMilestoneLevel: "F3",
-                applyLevel: getStepTitleFromFlowIndex(targetIndex, "F3"),
-              });
-              console.log("F3 flow redirect progress saved:", {
-                index: targetIndex,
-                lessonSaved: (targetIndex + 1).toString(), // 1-indexed
-                progress: currentPracticeProgress,
-              });
+              if (!progressAlreadySaved) {
+                await addLesson({
+                  sessionId: sessionId,
+                  milestone: "practice",
+                  lesson: (targetIndex + 1).toString(), // Convert to 1-indexed for backend (matches F1/F2/F3 pattern)
+                  progress: currentPracticeProgress,
+                  language: lang,
+                  milestoneLevel: "B",
+                  subMilestoneLevel: "F3",
+                  applyLevel: getStepTitleFromFlowIndex(targetIndex, "F3"),
+                });
+                console.log("F3 flow redirect progress saved:", {
+                  index: targetIndex,
+                  lessonSaved: (targetIndex + 1).toString(), // 1-indexed
+                  progress: currentPracticeProgress,
+                });
+              }
             } catch (e) {
               console.error("Error storing F3 flow redirect progress:", e);
             }
@@ -2760,6 +2765,36 @@ const Practice = () => {
         setLocalData("sessionId", sessionId);
       }
       const getMilestoneDetails = await getFetchMilestoneDetails(lang);
+      const resLessons = await getLessonProgressByID(lang);
+
+      const holdIndex = Number(getLocalData("f3FlowIndex"));
+      const holdLesson = Number(resLessons?.result?.lesson);
+      const holdMilestone = getMilestoneDetails?.data?.milestone_level;
+      const savedAtApplyStep =
+        holdMilestone === "B" &&
+        getMilestoneDetails?.data?.sub_milestone_level === "F3"
+          ? [holdIndex, holdIndex + 1].includes(holdLesson - 1)
+          : holdMilestone === "m1" &&
+            holdIndex === F3_FLOW.length - 1 &&
+            resLessons?.result?.milestoneLevel === "m1" &&
+            holdLesson === 0;
+      const applySubStepNote = getLocalData("f3ApplySubStep");
+      const letterLauncherDone =
+        applySubStepNote === "memoryChallenge" ||
+        applySubStepNote === "letterLauncherPassed";
+      const holdAtApplyStep =
+        letterLauncherDone &&
+        F3_FLOW[holdIndex]?.type === "A" &&
+        savedAtApplyStep;
+      if (holdAtApplyStep) {
+        setLocalData("f3ApplySubStep", "memoryChallenge");
+        if (holdMilestone === "m1") {
+          getMilestoneDetails.data.milestone_level = "B";
+          getMilestoneDetails.data.sub_milestone_level = "F3";
+        }
+      } else if (letterLauncherDone) {
+        setLocalData("f3ApplySubStep", null);
+      }
 
       // TODO: validate the getMilestoneDetails API return
       setLocalData("getMilestone", JSON.stringify({ ...getMilestoneDetails }));
@@ -2778,8 +2813,6 @@ const Practice = () => {
         levels?.startsWith("m") ? Number(levels.replace("m", "")) : levels
       );
       console.log("newLevel", levels);
-
-      const resLessons = await getLessonProgressByID(lang);
 
       // Check if lesson progress is available
       const hasLessonProgress =
@@ -2895,7 +2928,8 @@ const Practice = () => {
         } else if (subMilestoneLevel === "F3") {
           // For F3 flow, lesson number from backend is 1-indexed (1-12)
           // But F3_FLOW array is 0-indexed (0-11), so convert
-          const f3FlowIndex = userState > 0 ? userState - 1 : 0;
+          const resumeIndex = userState > 0 ? userState - 1 : 0;
+          const f3FlowIndex = holdAtApplyStep ? holdIndex : resumeIndex;
 
           if (f3FlowIndex >= 0 && f3FlowIndex < F3_FLOW.length) {
             console.log(
@@ -6692,6 +6726,43 @@ const Practice = () => {
             applyStep={applyStep}
             failRedirect={failRedirect}
             passRedirect={passRedirect}
+            onAllLevelsPassed={async () => {
+              if (!(f3StepType === "A" && isShowcase && memoryChallengeLevel)) {
+                return;
+              }
+              const lang = getLocalData("lang");
+              try {
+                if (passRedirect === "complete") {
+                  await addLesson({
+                    sessionId: sessionId,
+                    milestone: "practice",
+                    lesson: "0",
+                    progress: 0,
+                    language: lang,
+                    milestoneLevel: "m1",
+                  });
+                  return;
+                }
+                const targetIndex = getF3FlowIndexFromRedirect(passRedirect);
+                if (targetIndex === null) return;
+                await addLesson({
+                  sessionId: sessionId,
+                  milestone: "practice",
+                  lesson: (targetIndex + 1).toString(),
+                  progress: Math.round(
+                    ((targetIndex + 1) / F3_FLOW.length) * 100
+                  ),
+                  language: lang,
+                  milestoneLevel: "B",
+                  subMilestoneLevel: "F3",
+                  applyLevel: getStepTitleFromFlowIndex(targetIndex, "F3"),
+                });
+              } catch (e) {
+                console.error("Error storing F3 apply progress:", e);
+              } finally {
+                setLocalData("f3ApplySubStep", "letterLauncherPassed");
+              }
+            }}
             isF3FlowActive={isF3FlowActive}
             f3FlowStep={currentF3Step}
             header={

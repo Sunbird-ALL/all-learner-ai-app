@@ -8,7 +8,6 @@ import {
 } from "../../utils/constants";
 import { getUiStrings } from "../../constants/strings";
 import { levelGetContent } from "../../data/levelContent";
-import { addLesson } from "../../services/orchestration/orchestrationService";
 import { getF3FlowStep, advanceF3Flow, F3_FLOW } from "../../RFlow/F3";
 import { useMediaQuery, useTheme } from "@mui/material";
 
@@ -58,13 +57,16 @@ const MemoryChallengeMechanicsContent = ({
   setProgressData,
   setCurrentQuestion,
   applyStep,
-  failRedirect,
+  failRedirect: failRedirectProp,
   passRedirect,
   isF3FlowActive,
   f3FlowStep,
   contentCount = 5, // Number of sequences per level
   sessionId, // Optional: Session ID from parent
 }) => {
+  // Memory Challenge is a bonus in F3 Apply steps: a fail advances like a pass
+  const advanceOnFail = Boolean(isShowCase && isF3FlowActive);
+  const failRedirect = advanceOnFail ? undefined : failRedirectProp;
   const [currentGameLevel, setCurrentGameLevel] = useState(level || 1);
   const [isGameComplete, setIsGameComplete] = useState(false);
   const [levelPassed, setLevelPassed] = useState(false);
@@ -586,7 +588,7 @@ const MemoryChallengeMechanicsContent = ({
     // Override levelFailed if accuracy is actually >= 80% (should pass)
     // This handles edge cases where state might be incorrect
     const shouldPass = accuracy >= 80;
-    const actuallyFailed = levelFailed && !shouldPass;
+    const actuallyFailed = levelFailed && !shouldPass && !advanceOnFail;
 
     // Show failure screen only if actually failed (accuracy < 80%)
     if (actuallyFailed) {
@@ -643,7 +645,7 @@ const MemoryChallengeMechanicsContent = ({
     }
 
     // Show success screen if level passed OR accuracy >= 80%
-    if (levelPassed || shouldPass) {
+    if (levelPassed || shouldPass || advanceOnFail) {
       const hasMoreLevels = currentGameLevel < endLevel;
       // IMPORTANT: Check if all levels are complete
       // When currentGameLevel equals endLevel, we've completed all levels
@@ -740,26 +742,6 @@ const MemoryChallengeMechanicsContent = ({
                     console.log(
                       "Memory Challenge - A2 completed successfully - F3 flow complete, redirecting to discover-start"
                     );
-
-                    const lang = getLocalData("lang") || "en";
-                    const sessionId = getLocalData("sessionId");
-
-                    try {
-                      await addLesson({
-                        sessionId: sessionId,
-                        milestone: "practice",
-                        lesson: "0",
-                        progress: 0,
-                        language: lang,
-                        milestoneLevel: "m1",
-                      });
-                      console.log("F3 A2 completion - M1 lesson added");
-                    } catch (e) {
-                      console.error(
-                        "Error adding M1 lesson after F3 A2 completion:",
-                        e
-                      );
-                    }
 
                     // Clear F3 flow data
                     setLocalData("f3FlowIndex", null);

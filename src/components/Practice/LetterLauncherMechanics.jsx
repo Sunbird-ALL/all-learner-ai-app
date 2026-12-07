@@ -74,6 +74,7 @@ const LetterLauncherMechanicsContent = ({
   applyStep,
   failRedirect,
   passRedirect,
+  onAllLevelsPassed,
   isF3FlowActive,
   f3FlowStep,
   contentType = "letter", // "letter" or "syllable"
@@ -1365,6 +1366,17 @@ const LetterLauncherMechanicsContent = ({
 
   const [levelFailed, setLevelFailed] = useState(false);
 
+  const notifyAllLevelsPassed = async () => {
+    if (
+      effectiveIsShowCase &&
+      endLevel &&
+      currentGameLevel >= endLevel &&
+      onAllLevelsPassed
+    ) {
+      await onAllLevelsPassed();
+    }
+  };
+
   const handleLevelPass = async (questionSummariesParam, fuelParam) => {
     setIsTimerRunning(false);
     setIsGameComplete(true);
@@ -1464,6 +1476,8 @@ const LetterLauncherMechanicsContent = ({
         console.error("Error creating assessment tracking:", error);
       }
     }
+
+    await notifyAllLevelsPassed();
 
     // Show success screen - don't advance level yet
     // The SuccessScreen's Continue button will handle moving to next level or Memory Challenge
