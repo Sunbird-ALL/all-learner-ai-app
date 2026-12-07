@@ -1366,6 +1366,17 @@ const LetterLauncherMechanicsContent = ({
 
   const [levelFailed, setLevelFailed] = useState(false);
 
+  const notifyAllLevelsPassed = async () => {
+    if (
+      effectiveIsShowCase &&
+      endLevel &&
+      currentGameLevel >= endLevel &&
+      onAllLevelsPassed
+    ) {
+      await onAllLevelsPassed();
+    }
+  };
+
   const handleLevelPass = async (questionSummariesParam, fuelParam) => {
     setIsTimerRunning(false);
     setIsGameComplete(true);
@@ -1466,14 +1477,7 @@ const LetterLauncherMechanicsContent = ({
       }
     }
 
-    if (
-      effectiveIsShowCase &&
-      endLevel &&
-      currentGameLevel >= endLevel &&
-      onAllLevelsPassed
-    ) {
-      await onAllLevelsPassed();
-    }
+    await notifyAllLevelsPassed();
 
     // Show success screen - don't advance level yet
     // The SuccessScreen's Continue button will handle moving to next level or Memory Challenge

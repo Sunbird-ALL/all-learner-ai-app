@@ -57,14 +57,16 @@ const MemoryChallengeMechanicsContent = ({
   setProgressData,
   setCurrentQuestion,
   applyStep,
-  advanceOnFail,
-  failRedirect,
+  failRedirect: failRedirectProp,
   passRedirect,
   isF3FlowActive,
   f3FlowStep,
   contentCount = 5, // Number of sequences per level
   sessionId, // Optional: Session ID from parent
 }) => {
+  // Memory Challenge is a bonus in F3 Apply steps: a fail advances like a pass
+  const advanceOnFail = Boolean(isShowCase && isF3FlowActive);
+  const failRedirect = advanceOnFail ? undefined : failRedirectProp;
   const [currentGameLevel, setCurrentGameLevel] = useState(level || 1);
   const [isGameComplete, setIsGameComplete] = useState(false);
   const [levelPassed, setLevelPassed] = useState(false);

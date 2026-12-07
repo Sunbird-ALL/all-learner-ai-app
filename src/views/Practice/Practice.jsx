@@ -2928,11 +2928,8 @@ const Practice = () => {
         } else if (subMilestoneLevel === "F3") {
           // For F3 flow, lesson number from backend is 1-indexed (1-12)
           // But F3_FLOW array is 0-indexed (0-11), so convert
-          const f3FlowIndex = holdAtApplyStep
-            ? holdIndex
-            : userState > 0
-            ? userState - 1
-            : 0;
+          const resumeIndex = userState > 0 ? userState - 1 : 0;
+          const f3FlowIndex = holdAtApplyStep ? holdIndex : resumeIndex;
 
           if (f3FlowIndex >= 0 && f3FlowIndex < F3_FLOW.length) {
             console.log(
@@ -6555,8 +6552,6 @@ const Practice = () => {
           currentGetContentForF3?.memoryChallengeEndLevel;
         const memoryChallengeContentCount =
           currentGetContentForF3?.memoryChallengeContentCount || 5;
-        const memoryChallengeAdvanceOnFail =
-          currentGetContentForF3?.memoryChallengeAdvanceOnFail;
         const readAloudContentCount =
           currentGetContentForF3?.readAloudContentCount;
         const milestoneLevelValue = level === "B" ? "B" : `m${level}`;
@@ -6609,10 +6604,7 @@ const Practice = () => {
                 }}
                 handleBack={handleBack}
                 applyStep={applyStep}
-                advanceOnFail={memoryChallengeAdvanceOnFail}
-                failRedirect={
-                  memoryChallengeAdvanceOnFail ? undefined : failRedirect
-                }
+                failRedirect={failRedirect}
                 passRedirect={passRedirect}
                 isF3FlowActive={isF3FlowActive}
                 f3FlowStep={currentF3Step}
@@ -7400,8 +7392,6 @@ const Practice = () => {
           currentGetContentForF3?.memoryChallengeEndLevel || 3;
         const memoryChallengeContentCount =
           currentGetContentForF3?.memoryChallengeContentCount || 5;
-        const memoryChallengeAdvanceOnFail =
-          currentGetContentForF3?.memoryChallengeAdvanceOnFail;
         const readAloudContentCount =
           currentGetContentForF3?.readAloudContentCount;
         const applyStep = currentGetContentForF3?.applyStep;
@@ -7445,10 +7435,7 @@ const Practice = () => {
             }}
             handleBack={handleBack}
             applyStep={applyStep}
-            advanceOnFail={memoryChallengeAdvanceOnFail}
-            failRedirect={
-              memoryChallengeAdvanceOnFail ? undefined : failRedirect
-            }
+            failRedirect={failRedirect}
             passRedirect={passRedirect}
             isF3FlowActive={isF3FlowActive}
             f3FlowStep={currentF3Step}
