@@ -3,7 +3,7 @@ name: ALL AXL UAT Deployment (UAT)
 on:
   push:
     branches:
-      - all-3.0.7
+      - all-3.0.8
 
 permissions:
   contents: read
