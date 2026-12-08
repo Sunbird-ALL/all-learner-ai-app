@@ -347,7 +347,11 @@ const AserFlow = ({
         progress: data?.currentLevel !== "B" ? 0 : 5,
         language: lang,
         milestoneLevel: data?.currentLevel || "B",
-        ...(data?.currentLevel === "B" && { subMilestoneLevel: "F1" }),
+        // discovery set1 pass at B = F2 (set4 fail > set2 fail > set1 pass), else F1
+        ...(data?.currentLevel === "B" && {
+          subMilestoneLevel:
+            discoveryCharActive && data?.sessionResult === "pass" ? "F2" : "F1",
+        }),
         duration: Math.round((Date.now() - stepStartTime) / 1000),
         applyLevel: data?.currentLevel === "B" ? "L1" : undefined,
       });

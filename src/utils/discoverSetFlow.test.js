@@ -91,13 +91,13 @@ describe("discoverSetFlow", () => {
     expect(r.landing).toBe("M1");
   });
 
-  test("path7 M1", () => {
+  test("path7 F2", () => {
     const r = resolveAfterSetComplete([
       { setTag: "set4", result: F },
       { setTag: "set2", result: F },
       { setTag: "set1", result: P },
     ]);
-    expect(r.landing).toBe("M1");
+    expect(r.landing).toBe("F2");
   });
 
   test("path8 F1", () => {
