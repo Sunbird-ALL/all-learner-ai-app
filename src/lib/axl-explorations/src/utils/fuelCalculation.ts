@@ -17,6 +17,8 @@
  * - Wrong answer: +0 fuel
  */
 
+import letterLauncherConfig from "../../../../config/letterLauncherConfig.json";
+
 export interface FuelCalculationResult {
   fuelEarned: number;
   speedTier: 'fast' | 'medium' | 'slow' | 'wrong';
@@ -58,12 +60,12 @@ export function calculateFuel(responseTime: number, isCorrect: boolean, gameType
   }
 
   // Default thresholds for Letter Launcher and Word Detective
-  if (responseTime <= 1500) {
+  if (responseTime <= letterLauncherConfig.fuelThresholdsMs.fast) {
     return {
       fuelEarned: 5,
       speedTier: 'fast'
     };
-  } else if (responseTime <= 3000) {
+  } else if (responseTime <= letterLauncherConfig.fuelThresholdsMs.medium) {
     return {
       fuelEarned: 3,
       speedTier: 'medium'

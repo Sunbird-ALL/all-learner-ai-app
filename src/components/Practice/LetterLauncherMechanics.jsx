@@ -39,6 +39,7 @@ import { CountdownTimer } from "../../lib/axl-explorations/src/components/Countd
 import { LetterLauncherGameStoryPreview } from "../../lib/axl-explorations/src/components/games/LetterLauncherGameStoryPreview";
 import { Button } from "../../lib/axl-explorations/src/components/ui/button";
 import { ArrowLeft } from "lucide-react";
+import letterLauncherConfig from "../../config/letterLauncherConfig.json";
 /**
  * Wrapper component that integrates axl-explorations ROARRapidVisualGameCore
  * into the Practice.jsx mechanics system for F3 flow Letter Launcher
@@ -73,6 +74,7 @@ const LetterLauncherMechanicsContent = ({
   applyStep,
   failRedirect,
   passRedirect,
+  onAllLevelsPassed,
   isF3FlowActive,
   f3FlowStep,
   contentType = "letter", // "letter" or "syllable"
@@ -483,7 +485,9 @@ const LetterLauncherMechanicsContent = ({
   // Ref to track the config that was used to generate current questions
   const questionsConfigRef = useRef(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [timeRemaining, setTimeRemaining] = useState(100);
+  const [timeRemaining, setTimeRemaining] = useState(
+    letterLauncherConfig.applyLevelTimerSeconds
+  );
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const [initialAudioReady, setInitialAudioReady] = useState(false);
   const isTimerRunningRef = useRef(false); // mirrors isTimerRunning for safe reads inside setTimeout closures
@@ -957,7 +961,7 @@ const LetterLauncherMechanicsContent = ({
       !isTimerRunning
     ) {
       setIsTimerRunning(true);
-      setTimeRemaining(100);
+      setTimeRemaining(letterLauncherConfig.applyLevelTimerSeconds);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -1362,6 +1366,17 @@ const LetterLauncherMechanicsContent = ({
 
   const [levelFailed, setLevelFailed] = useState(false);
 
+  const notifyAllLevelsPassed = async () => {
+    if (
+      effectiveIsShowCase &&
+      endLevel &&
+      currentGameLevel >= endLevel &&
+      onAllLevelsPassed
+    ) {
+      await onAllLevelsPassed();
+    }
+  };
+
   const handleLevelPass = async (questionSummariesParam, fuelParam) => {
     setIsTimerRunning(false);
     setIsGameComplete(true);
@@ -1461,6 +1476,8 @@ const LetterLauncherMechanicsContent = ({
         console.error("Error creating assessment tracking:", error);
       }
     }
+
+    await notifyAllLevelsPassed();
 
     // Show success screen - don't advance level yet
     // The SuccessScreen's Continue button will handle moving to next level or Memory Challenge
@@ -1735,7 +1752,7 @@ const LetterLauncherMechanicsContent = ({
     const now = Date.now();
     setLevelStartTime(now);
     setIsTimerRunning(false);
-    setTimeRemaining(100);
+    setTimeRemaining(letterLauncherConfig.applyLevelTimerSeconds);
     // Don't reset preview states on retry - preview should only show once
     const newQuestions = generateQuestions();
     setQuestions(newQuestions);
